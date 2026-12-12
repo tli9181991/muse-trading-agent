@@ -26,13 +26,17 @@ Call `get_market_overview` from a host that supports MCP Apps to render the dash
 
 ## Remote MCP and ChatGPT
 
+For remote Streamable HTTP, configure OAuth using the [deployment guide](mcp-oauth.md). The command below requires OAuth settings and exits if they are missing or invalid.
+
 ```sh
 .venv/bin/python -m trading_mcp.server --transport streamable-http
 ```
 
-The local endpoint is `http://127.0.0.1:8080/mcp`. For an account with custom app creation available, deploy a test instance to a reachable HTTPS endpoint. In ChatGPT's Apps settings, enable developer mode if it is available, create a custom app with the HTTPS `/mcp` URL, and select it in a conversation. Ask to open the simulated market overview. Validate availability and rendering in the actual account. [OpenAI connection guide](https://developers.openai.com/apps-sdk/deploy/connect-chatgpt)
+For a loopback client or browser test, use `--local-http` with `127.0.0.1`. Do not route this unauthenticated mode through a tunnel or reverse proxy.
 
-The HTTP prototype has no per-user authentication. Use a dedicated synthetic database for any public deployment. Keep personal portfolios, private research, credentials, and plan intake on a private instance. A private remote deployment needs verified host-compatible authorization before it carries personal data.
+```sh
+.venv/bin/python -m trading_mcp.server --transport streamable-http --local-http
+```
 
 ## Monitoring and research
 
@@ -61,10 +65,10 @@ The research service accepts the existing `MarketDataProvider` interface. The MC
 
 ```sh
 docker build -f Dockerfile.mcp -t trading-mcp .
-docker run --rm -p 127.0.0.1:8080:8080 -v trading-mcp-data:/opt/trading/data trading-mcp
+docker run --rm --env-file .env -p 127.0.0.1:8080:8080 -v trading-mcp-data:/opt/trading/data trading-mcp
 ```
 
-On a managed network with a private root CA, provide the trusted CA bundle with the Docker build option `--secret id=registry_ca,src=/path/to/trusted-ca-bundle.pem`. The image contains the dashboard bundle and runs the HTTP server as an unprivileged user. Run the monitor as a distinct container using the same volume and an entrypoint override of `python -m trading_mcp.monitor`.
+On a managed network with a private root CA, provide the trusted CA bundle with the Docker build option `--secret id=registry_ca,src=/path/to/trusted-ca-bundle.pem`. Provide the OAuth settings in the environment file before starting the container. The image contains the dashboard bundle and runs the HTTP server as an unprivileged user. Run the monitor as a distinct container using the same volume and an entrypoint override of `python -m trading_mcp.monitor`.
 
 ## Tests
 

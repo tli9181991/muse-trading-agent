@@ -16,7 +16,7 @@ test("dashboard renders real MCP data and changes candles through the host", { t
   const { port } = listener.address();
   await new Promise(resolve => listener.close(resolve));
   const server = spawn(process.env.PYTHON || ".venv/bin/python", [
-    "-m", "trading_mcp.server", "--transport", "streamable-http", "--port", String(port),
+    "-m", "trading_mcp.server", "--transport", "streamable-http", "--local-http", "--port", String(port),
   ], {
     cwd: new URL("../../", import.meta.url), stdio: ["ignore", "ignore", "inherit"],
     env: { ...process.env, TRADING_MCP_DATABASE_URL: `sqlite:///${directory}/ui.db` },

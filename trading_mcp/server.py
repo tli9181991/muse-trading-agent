@@ -5,12 +5,14 @@ from pathlib import Path
 from dotenv import load_dotenv
 from mcp.server.fastmcp import FastMCP
 from mcp.types import ToolAnnotations
+from pydantic import ValidationError
 
 from app.database import Store
 from app.schemas import ResearchResult
 from app.strategies.engine import indicators
 
 from .intake import Inbox, RecordId, TradingPlan, submit_research_result
+from .oauth import OAuthConfig, OAuthTokenVerifier
 from .research import Interval, Limit, Research, Symbol
 
 UI_URI = "ui://trading-research/dashboard.html"
@@ -24,11 +26,16 @@ def open_store(database_url=None):
     return store
 
 
-def create_server(store=None, host="127.0.0.1", port=8080, enable_submissions=False):
+def create_server(store=None, host="127.0.0.1", port=8080, enable_submissions=False, oauth=None):
+    if oauth is not None and enable_submissions:
+        raise ValueError("OAuth-protected MCP is read-only")
     research = Research(store or open_store())
     inbox = Inbox(research.store)
     server = FastMCP("Personal Trading Research", host=host, port=port, stateless_http=True,
-                     json_response=True, instructions="All data is simulated. Signals are research candidates. "
+                     json_response=True,
+                     auth=oauth.auth_settings() if oauth else None,
+                     token_verifier=OAuthTokenVerifier(oauth) if oauth else None,
+                     instructions="All data is simulated. Signals are research candidates. "
                      "Use the persistent event queue to identify new information worth analyzing.")
 
     @server.resource(UI_URI, name="Trading Research Dashboard", mime_type="text/html;profile=mcp-app",
@@ -138,10 +145,20 @@ def main():
     parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--port", type=int, default=8080)
     parser.add_argument("--enable-submissions", action="store_true", help="Allow local stdio research and paper plan intake")
+    parser.add_argument("--local-http", action="store_true", help="Allow unauthenticated loopback HTTP for local tests only")
     args = parser.parse_args()
     if args.enable_submissions and args.transport != "stdio":
         parser.error("Submissions require local stdio")
-    server = create_server(host=args.host, port=args.port, enable_submissions=args.enable_submissions)
+    if args.local_http and (args.transport != "streamable-http" or args.host not in {"127.0.0.1", "::1"}):
+        parser.error("--local-http requires Streamable HTTP bound to a loopback IP")
+    oauth = None
+    if args.transport == "streamable-http" and not args.local_http:
+        try:
+            oauth = OAuthConfig()
+        except ValidationError as exc:
+            fields = ", ".join("TRADING_MCP_OAUTH_" + error["loc"][0].upper() for error in exc.errors())
+            parser.error(f"Missing or invalid OAuth configuration: {fields}")
+    server = create_server(host=args.host, port=args.port, enable_submissions=args.enable_submissions, oauth=oauth)
     server.run(transport=args.transport)
 
 

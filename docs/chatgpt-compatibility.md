@@ -11,7 +11,7 @@ Checked on December 12, 2026. The application uses the MCP Python SDK 1.30.0 and
 | Interactive UI | MCP Apps protocol verified locally | Chromium rendered the discovered `ui://` resource in a sandboxed test host. It received structured tool results and used a host-mediated tool call to refresh candles. Verify the same flow inside ChatGPT. |
 | Scheduled tasks | External polling implemented. ChatGPT scheduling unverified | The separate Python monitor polls every five minutes. The app does not rely on ChatGPT Tasks to call tools in the background. |
 | Event-triggered tasks | Persistent event queue verified. ChatGPT invocation unsupported by this implementation | The monitor writes deduplicated tasks. A user opens ChatGPT to request analysis. There is no mechanism in this app to trigger ChatGPT through a subscription from another service. |
-| Write tools | Verified on local stdio with explicit opt-in | Remote prototype exposes the 13 read-only tools. ChatGPT write support and per-user remote authentication are outside this prototype. |
+| Write tools | Verified on local stdio with explicit opt-in | Remote prototype exposes the 13 read-only tools. Remote HTTP requires OAuth by default and restricts access to one configured subject. The hosted ChatGPT sign-in flow still requires testing with a real OAuth provider. |
 | Brokerage connectivity | Prototype verified with mock data | Existing Gateway adapter uses read-only historical requests through `ib_async`. Official IBKR MCP and Futu/Moomoo capabilities and credentials were not verified here. |
 
 ## Official references
