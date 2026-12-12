@@ -4,3 +4,5 @@ data
 __pycache__
 .pytest_cache
 .git
+trading_mcp/ui/node_modules
+trading_mcp/ui/dist

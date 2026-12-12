@@ -1,0 +1,16 @@
+{
+  "plan": {
+    "plan_id": "nvda-demo-001",
+    "ticker": "NVDA",
+    "strategy": "Momentum",
+    "setup": "Breakout",
+    "rationale": "Illustrative replay hypothesis following synthetic guidance and a volume spike.",
+    "entry_zone": [105.00, 105.30],
+    "stop_loss": 104.20,
+    "profit_target": 107.00,
+    "observed_at": "2026-01-05T15:00:00Z",
+    "expires_at": "2026-01-05T15:15:00Z",
+    "required_regime": "RISK_ON",
+    "mode": "paper"
+  }
+}

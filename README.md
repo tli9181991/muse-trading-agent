@@ -2,6 +2,12 @@
 
 A local US-equity research workstation with a durable event queue, deterministic strategies and risk checks, and an internal paper ledger. The default data and model responses are simulated. All orders and fills are internal paper records.
 
+## ChatGPT MCP app
+
+The Personal Trading Research app runs the existing deterministic US equity strategies against simulated data. The official MCP Python SDK serves local stdio and Streamable HTTP. The MCP Apps dashboard exposes eight interactive views in compatible clients. The default app offers thirteen read-only tools, with optional local research and paper-plan intake. Interactive analysis happens in ChatGPT without a separate model API key.
+
+See the [MCP installation guide](docs/mcp-installation.md), [compatibility report](docs/chatgpt-compatibility.md), and [example payloads](examples).
+
 ## Quick start
 
 With Python 3.11 or later, run from this directory.

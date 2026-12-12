@@ -1,0 +1,14 @@
+{
+  "task_id": "replace-with-id-from-get-pending-events",
+  "event_id": "replace-with-event-id-from-get-pending-events",
+  "result": {
+    "report": "Simulated guidance surprise coincides with a breakout. Test whether the move holds above the breakout area.",
+    "evidence": ["Mock event queue entry", "Simulated relative volume exceeded the configured threshold"],
+    "counterarguments": ["Replay data cannot establish live liquidity or execution quality"],
+    "confidence": 0.35,
+    "missing_data": ["Live market quotes", "Independent confirmation of the guidance"],
+    "sources": [],
+    "hypotheses": ["The first completed pullback may provide a cleaner setup than the initial spike"],
+    "candidate_tickers": ["NVDA"]
+  }
+}

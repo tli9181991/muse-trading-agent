@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trading Research</title>
+<style>
+:root { color-scheme: light dark; --accent: #077c6b; --line: #828c9544; }
+@media (prefers-color-scheme: dark) { :root { --accent: #67dec6; } }
+body { font: 15px system-ui, sans-serif; margin: 0 auto; padding: 20px; max-width: 1080px; }
+h1 { margin: 0; font-size: 1.55rem; }
+h2 { margin-top: 0; font-size: 1.1rem; }
+header p { color: var(--accent); }
+nav { display: flex; flex-wrap: wrap; gap: 6px; margin: 18px 0; }
+button, select { font: inherit; padding: 7px 10px; border-radius: 6px; border: 1px solid var(--line); }
+button { cursor: pointer; }
+button[aria-pressed="true"] { color: var(--accent); border-color: var(--accent); font-weight: 650; }
+section { padding: 14px; border: 1px solid var(--line); border-radius: 10px; overflow: auto; }
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; white-space: nowrap; }
+th, td { text-align: left; border-bottom: 1px solid var(--line); padding: 8px; }
+canvas { display: block; margin-top: 12px; width: 100%; max-width: 760px; height: auto; }
+</style>
+</head>
+<body>
+<header><h1>Trading Research</h1><p>SIMULATED DATA · PAPER TRADING</p><p id="as-of"></p></header>
+<nav aria-label="Dashboard views"></nav>
+<section aria-live="polite">Waiting for market overview…</section>
+<!-- SCRIPT -->
+</body>
+</html>

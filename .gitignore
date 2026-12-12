@@ -3,3 +3,5 @@
 __pycache__/
 .pytest_cache/
 data/*.db*
+trading_mcp/ui/node_modules/
+trading_mcp/ui/dist/

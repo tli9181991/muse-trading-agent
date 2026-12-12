@@ -1,0 +1,24 @@
+# syntax=docker/dockerfile:1
+FROM node:24-bookworm-slim AS dashboard
+WORKDIR /build
+COPY trading_mcp/ui/package*.json ./
+RUN --mount=type=secret,id=registry_ca \
+    if [ -f /run/secrets/registry_ca ]; then export NODE_EXTRA_CA_CERTS=/run/secrets/registry_ca; fi; \
+    npm ci
+COPY trading_mcp/ui/build.mjs trading_mcp/ui/dashboard.html trading_mcp/ui/dashboard.js ./
+RUN npm run build
+
+FROM python:3.12-slim
+WORKDIR /opt/trading
+COPY requirements.txt requirements-mcp.txt ./
+RUN --mount=type=secret,id=registry_ca \
+    if [ -f /run/secrets/registry_ca ]; then export PIP_CERT=/run/secrets/registry_ca; fi; \
+    python -m pip install --no-cache-dir -r requirements-mcp.txt
+RUN groupadd --gid 10001 trading && useradd --uid 10001 --gid trading trading && mkdir data && chown trading:trading data
+COPY --chown=trading:trading app app
+COPY --chown=trading:trading trading_mcp/*.py trading_mcp/
+COPY --chown=trading:trading --from=dashboard /build/dist/index.html trading_mcp/ui/dist/index.html
+USER trading
+EXPOSE 8080
+ENTRYPOINT ["python", "-m", "trading_mcp.server"]
+CMD ["--transport", "streamable-http", "--host", "0.0.0.0"]
